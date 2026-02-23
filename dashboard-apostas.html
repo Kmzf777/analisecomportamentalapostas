@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BI Apostas Online — Vistra.IA</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#040504;
+  --surface:#080d08;
+  --card:#0c120c;
+  --card2:#111a11;
+  --border:rgba(0,255,0,.07);
+  --border2:rgba(0,255,0,.14);
+  --text:#e4f0e4;
+  --muted:#7a9a7a;
+  --dim:#3d5c3d;
+  --accent:#00ff00;
+  --accent2:#7fff00;
+  --glow:rgba(0,255,0,.15);
+  --green:#00ff00;
+  --red:#ff0000;
+  --yellow:#ffb300;
+  --blue:#00ff00;
+  --purple:#8000ff;
+  --orange:#ff7300;
+  --cyan:#00ddff;
+  --pink:#ff0084;
+  --r:14px;--rs:8px;--rl:20px;
+  --sh:0 8px 32px rgba(0,0,0,.5);
+  --t:.25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:14px;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+
+/* ===== HEADER ===== */
+.hdr{
+  background:linear-gradient(180deg,#060c06 0%,#040504 100%);
+  border-bottom:1px solid rgba(0,255,0,.12);
+  padding:.75rem 1rem;
+  position:sticky;top:0;z-index:200;
+}
+.hdr-inner{
+  max-width:1400px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+}
+.brand{display:flex;align-items:center;gap:.65rem}
+.brand-icon{
+  width:36px;height:36px;flex-shrink:0;
+  border-radius:var(--rs);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(0,255,0,.25);
+  box-shadow:0 0 12px rgba(0,255,0,.2);
+  transition:var(--t);
+}
+.brand-icon:hover{box-shadow:0 0 22px rgba(0,255,0,.45);border-color:rgba(0,255,0,.5)}
+.brand-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.brand-text h1{font-size:.95rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.brand-text span.vistra{color:var(--accent);font-weight:800}
+.brand-text p{font-size:.68rem;color:var(--muted);margin-top:1px}
+.hdr-pills{display:flex;gap:.5rem;align-items:center;flex-shrink:0}
+.pill{
+  font-size:.68rem;font-weight:600;padding:.25rem .65rem;border-radius:20px;
+  border:1px solid var(--border2);color:var(--muted);
+  white-space:nowrap;
+}
+.pill.live{color:var(--accent);border-color:rgba(0,255,0,.3);background:rgba(0,255,0,.06)}
+
+/* ===== NAV ===== */
+.nav{background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-inner{max-width:1400px;margin:0 auto;display:flex;padding:0 .75rem}
+.ntab{
+  padding:.75rem .9rem;font-size:.78rem;font-weight:500;
+  color:var(--muted);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:var(--t);
+}
+.ntab:hover{color:var(--text)}
+.ntab.on{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ===== MAIN ===== */
+.main{max-width:1400px;margin:0 auto;padding:.85rem}
+.sec{display:none}.sec.on{display:block}
+
+/* ===== KPI ROW ===== */
+.kpi-row{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin-bottom:1rem}
+.kcard{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:.85rem;cursor:pointer;transition:var(--t);position:relative;overflow:hidden;
+}
+.kcard::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 50% 0,var(--glow),transparent 70%);
+  transition:var(--t);
+}
+.kcard:hover::before,.kcard:active::before{opacity:1}
+.kcard:hover{border-color:rgba(0,255,0,.35);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,255,0,.08)}
+.kcard:active{transform:translateY(0)}
+.kcard-icon{font-size:1.1rem;margin-bottom:.4rem;line-height:1}
+.kcard-val{font-size:1.55rem;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.kcard-lbl{font-size:.67rem;color:var(--muted);margin-top:.25rem;text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+.kcard-sub{font-size:.68rem;color:var(--dim);margin-top:.2rem}
+.kcard.c-blue .kcard-val{color:var(--blue)}
+.kcard.c-red .kcard-val{color:var(--red)}
+.kcard.c-green .kcard-val{color:var(--green)}
+.kcard.c-yellow .kcard-val{color:var(--yellow)}
+.kcard.c-purple .kcard-val{color:var(--purple)}
+.kcard.c-cyan .kcard-val{color:var(--cyan)}
+.kcard.c-orange .kcard-val{color:var(--orange)}
+.kcard.c-pink .kcard-val{color:var(--pink)}
+
+/* ===== CHART GRID ===== */
+.cgrid{display:grid;grid-template-columns:1fr;gap:.75rem}
+
+/* ===== CHART CARD ===== */
+.cc{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:1rem;transition:var(--t);cursor:pointer;position:relative;overflow:hidden;
+}
+.cc:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.cc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem;gap:.5rem}
+.cc-title{font-size:.82rem;font-weight:600;line-height:1.3}
+.cc-badge{font-size:.63rem;color:var(--muted);background:rgba(255,255,255,.05);padding:.2rem .5rem;border-radius:20px;white-space:nowrap;flex-shrink:0;margin-top:1px}
+.cc-hint{font-size:.65rem;color:var(--accent);margin-bottom:.5rem;display:flex;align-items:center;gap:.3rem;opacity:.7}
+.cw{position:relative;width:100%}
+.cw canvas{display:block;width:100%!important}
+
+/* ===== EXPLANATION DRAWER ===== */
+.drawer-overlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+}
+.drawer-overlay.open{display:block}
+.drawer{
+  position:fixed;bottom:0;left:0;right:0;z-index:501;
+  background:var(--card2);border-top:1px solid var(--border2);
+  border-radius:var(--rl) var(--rl) 0 0;
+  padding:0;
+  transform:translateY(100%);transition:.35s cubic-bezier(.4,0,.2,1);
+  max-height:85vh;overflow-y:auto;
+}
+.drawer.open{transform:translateY(0)}
+.drawer-pill{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:10px auto 0}
+.drawer-body{padding:1.25rem 1.25rem 2rem}
+.drawer-icon{font-size:2rem;margin-bottom:.5rem;line-height:1}
+.drawer-title{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;color:var(--text)}
+.drawer-subtitle{font-size:.75rem;color:var(--accent);margin-bottom:1rem;font-weight:500}
+.drawer-text{font-size:.82rem;color:var(--muted);line-height:1.65}
+.drawer-stats{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;
+  margin-top:1rem;
+}
+.dstat{
+  background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:var(--rs);padding:.65rem .75rem;
+}
+.dstat-val{font-size:1.15rem;font-weight:700;color:var(--accent)}
+.dstat-lbl{font-size:.65rem;color:var(--dim);margin-top:.15rem}
+.drawer-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1rem}
+.tag{font-size:.65rem;padding:.25rem .6rem;border-radius:20px;border:1px solid;font-weight:500}
+.tag.warning{color:var(--yellow);border-color:rgba(240,180,41,.3);background:rgba(240,180,41,.07)}
+.tag.info{color:var(--blue);border-color:rgba(56,189,248,.3);background:rgba(56,189,248,.07)}
+.tag.danger{color:var(--red);border-color:rgba(242,92,92,.3);background:rgba(242,92,92,.07)}
+.tag.success{color:var(--green);border-color:rgba(34,211,122,.3);background:rgba(34,211,122,.07)}
+.tag.accent{color:var(--purple);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.07)}
+.drawer-close{
+  float:right;width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.08);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;
+  margin-top:-4px;
+}
+
+/* ===== KPI DRAWER ===== */
+.kdrawer{
+  position:fixed;bottom:0;left:0;right:0;z-index:501;
+  background:var(--card2);border-top:1px solid var(--border2);
+  border-radius:var(--rl) var(--rl) 0 0;padding:0;
+  transform:translateY(100%);transition:.35s cubic-bezier(.4,0,.2,1);
+  max-height:70vh;overflow-y:auto;
+}
+.kdrawer.open{transform:translateY(0)}
+
+/* ===== BAR STATS ===== */
+.bstat-list{display:flex;flex-direction:column;gap:.55rem;margin-top:.5rem}
+.bstat{display:flex;align-items:center;gap:.6rem}
+.bstat-lbl{font-size:.72rem;color:var(--muted);width:90px;flex-shrink:0;line-height:1.3}
+.bstat-track{flex:1;height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden}
+.bstat-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+.bstat-num{font-size:.72rem;font-weight:600;min-width:36px;text-align:right}
+
+/* ===== RESPONSIVE ===== */
+@media(min-width:480px){
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  html{font-size:14px}
+}
+@media(min-width:640px){
+  .kpi-row{grid-template-columns:repeat(4,1fr)}
+  .cgrid{grid-template-columns:repeat(2,1fr)}
+  .drawer,.kdrawer{left:auto;right:0;width:min(100%,480px);bottom:0;border-radius:var(--rl) 0 0 var(--rl);max-height:100vh;border-top:1px solid var(--border2);border-left:1px solid var(--border2)}
+  .drawer{transform:translateX(100%);border-top:none}
+  .drawer.open{transform:translateX(0)}
+  .kdrawer{transform:translateX(100%);border-top:none}
+  .kdrawer.open{transform:translateX(0)}
+  html{font-size:15px}
+}
+@media(min-width:1024px){
+  .main{padding:1.25rem}
+  .cgrid{grid-template-columns:repeat(2,1fr)}
+}
+@media(min-width:1280px){
+  html{font-size:16px}
+  .cgrid.g3{grid-template-columns:repeat(3,1fr)}
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cc,.kcard{animation:fadeUp .4s ease both}
+.kcard:nth-child(2){animation-delay:.04s}
+.kcard:nth-child(3){animation-delay:.08s}
+.kcard:nth-child(4){animation-delay:.12s}
+.cc:nth-child(2){animation-delay:.06s}
+.cc:nth-child(3){animation-delay:.12s}
+.cc:nth-child(4){animation-delay:.18s}
+
+/* ===== FOOTER ===== */
+.footer{text-align:center;padding:1.5rem 1rem;color:var(--dim);font-size:.68rem;border-top:1px solid var(--border);margin-top:1.5rem}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-inner">
+    <div class="brand">
+      <a href="https://www.instagram.com/vistra.ia" target="_blank" rel="noopener" class="brand-icon" title="@vistra.ia no Instagram">
+        <img src="logovistra.png" alt="Vistra.IA">
+      </a>
+      <div class="brand-text">
+        <h1><span class="vistra">Vistra.IA</span> · Apostas Online</h1>
+        <p>Analise Comportamental de Apostadores · Brasil 2026</p>
+      </div>
+    </div>
+    <div class="hdr-pills">
+      <span class="pill live">● 108 resp.</span>
+      <span class="pill">Fev 2026</span>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <button class="ntab on" data-tab="geral">Visao Geral</button>
+    <button class="ntab" data-tab="perfil">Perfil</button>
+    <button class="ntab" data-tab="comportamento">Comportamento</button>
+    <button class="ntab" data-tab="psicologico">Psicologico</button>
+    <button class="ntab" data-tab="cruzamentos">Cruzamentos</button>
+  </div>
+</nav>
+
+<!-- SECTIONS -->
+<main class="main">
+  <section class="sec on" id="sec-geral">
+    <div class="kpi-row" id="kpi-geral"></div>
+    <div class="cgrid" id="charts-geral"></div>
+  </section>
+  <section class="sec" id="sec-perfil">
+    <div class="kpi-row" id="kpi-perfil"></div>
+    <div class="cgrid" id="charts-perfil"></div>
+  </section>
+  <section class="sec" id="sec-comportamento">
+    <div class="kpi-row" id="kpi-comp"></div>
+    <div class="cgrid" id="charts-comp"></div>
+  </section>
+  <section class="sec" id="sec-psicologico">
+    <div class="cgrid" id="charts-psico"></div>
+  </section>
+  <section class="sec" id="sec-cruzamentos">
+    <div class="cgrid" id="charts-cruz"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <a href="https://www.instagram.com/vistra.ia" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600">Vistra.IA</a>
+  © 2026 · 108 respondentes · Apostas Online Brasil
+</footer>
+
+<!-- DRAWER (chart explanation) -->
+<div class="drawer-overlay" id="overlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-pill"></div>
+  <div class="drawer-body">
+    <button class="drawer-close" id="drawer-close">✕</button>
+    <div id="drawer-content"></div>
+  </div>
+</div>
+
+<!-- KPI DRAWER -->
+<div class="kdrawer" id="kdrawer">
+  <div class="drawer-pill"></div>
+  <div class="drawer-body">
+    <button class="drawer-close" id="kdrawer-close">✕</button>
+    <div id="kdrawer-content"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DADOS
+// ============================================================
+const RAW = [
+[25,'Masculino','1001-2500','Semanalmente','Sporting Bet','Nao','Nao',2,10,7,1,1,2,4,4,9],
+[19,'Masculino','2501-5000','Mensalmente','Blaze','Nao','Sim',1,3,7,6,5,3,4,6,2],
+[23,'Masculino','1001-2500','Semanalmente','Blaze','Sim','Sim',2,7,2,9,5,10,6,10,4],
+[22,'Masculino','1001-2500','Semanalmente','Betano','Sim','Sim',5,8,6,3,6,6,4,5,2],
+[28,'Masculino','1001-2500','Semanalmente','Blaze','Talvez','Nao',4,6,1,4,1,6,7,5,2],
+[31,'Feminino','2501-5000','Mensalmente','Betano','Nao','Nao',8,3,5,3,4,9,9,5,10],
+[45,'Feminino','1001-2500','Semanalmente','Outros','Nao','Sim',1,2,3,3,7,10,2,7,7],
+[47,'Masculino','10000+','Raramente','Betano','Nao','Nao',9,5,6,2,5,7,3,8,1],
+[34,'Outro','5001-10000','Semanalmente','Betano','Nao','Nao',9,10,4,3,6,3,9,9,1],
+[38,'Masculino','ate1000','Semanalmente','Outros','Talvez','Sim',4,10,2,2,8,2,9,3,3],
+[48,'Feminino','ate1000','Semanalmente','Bet 365','Talvez','Nao',4,5,7,6,8,9,8,2,4],
+[32,'Masculino','ate1000','Mensalmente','Bet 365','Sim','Nao',1,4,2,1,6,2,9,4,5],
+[49,'Masculino','ate1000','Raramente','Bet 365','Nao','Nao',7,4,2,2,7,6,7,7,8],
+[21,'Feminino','10000+','Diariamente','Blaze','Nao','Nao',4,4,4,9,8,3,7,3,5],
+[47,'Masculino','10000+','Semanalmente','Superbet','Nao','Sim',9,1,2,4,3,7,8,8,4],
+[43,'Feminino','ate1000','Diariamente','Blaze','Talvez','Nao',5,7,9,8,3,4,5,4,1],
+[52,'Masculino','1001-2500','Diariamente','Bet 365','Talvez','Sim',1,9,2,3,2,10,2,4,7],
+[25,'Feminino','2501-5000','Mensalmente','Betano','Sim','Nao',10,9,6,5,4,6,4,5,7],
+[26,'Feminino','1001-2500','Semanalmente','Sporting Bet','Sim','Sim',10,2,2,9,4,9,5,3,6],
+[22,'Feminino','1001-2500','Diariamente','Sporting Bet','Nao','Nao',9,1,9,5,2,3,5,2,2],
+[53,'Masculino','1001-2500','Semanalmente','Blaze','Nao','Nao',9,8,5,1,2,7,5,1,1],
+[39,'Feminino','2501-5000','Semanalmente','Sporting Bet','Nao','Sim',1,2,2,3,9,1,6,10,9],
+[27,'Masculino','ate1000','Semanalmente','Superbet','Talvez','Sim',6,4,4,2,6,9,7,10,3],
+[33,'Feminino','10000+','Raramente','Superbet','Sim','Nao',6,7,4,5,3,2,7,1,8],
+[32,'Masculino','10000+','Semanalmente','Sporting Bet','Talvez','Sim',4,7,6,5,2,5,6,9,7],
+[52,'Masculino','ate1000','Raramente','Blaze','Nao','Nao',1,2,10,7,6,6,7,10,9],
+[25,'Masculino','2501-5000','Semanalmente','Sporting Bet','Sim','Nao',9,4,6,7,2,6,10,6,2],
+[37,'Masculino','2501-5000','Semanalmente','Bet 365','Nao','Sim',7,3,10,10,5,7,9,1,5],
+[36,'Masculino','5001-10000','Mensalmente','Blaze','Nao','Nao',9,8,3,2,5,9,10,6,2],
+[33,'Feminino','1001-2500','Diariamente','Betano','Sim','Sim',2,8,7,10,4,7,8,7,4],
+[27,'Feminino','ate1000','Mensalmente','Sporting Bet','Sim','Sim',3,9,8,1,9,4,2,8,3],
+[47,'Feminino','10000+','Mensalmente','Outros','Talvez','Nao',9,7,9,8,3,8,8,5,4],
+[35,'Feminino','2501-5000','Mensalmente','Blaze','Sim','Sim',5,6,6,9,2,3,3,4,7],
+[27,'Feminino','ate1000','Semanalmente','Bet 365','Nao','Sim',7,7,10,1,10,7,8,1,6],
+[37,'Feminino','5001-10000','Raramente','Blaze','Nao','Sim',10,4,8,4,5,7,8,1,7],
+[39,'Feminino','5001-10000','Mensalmente','Sporting Bet','Talvez','Nao',9,1,7,10,10,1,2,7,3],
+[47,'Masculino','1001-2500','Semanalmente','Bet 365','Nao','Nao',5,7,5,2,8,1,9,1,6],
+[32,'Feminino','5001-10000','Mensalmente','Sporting Bet','Talvez','Sim',1,10,3,4,3,8,2,10,4],
+[47,'Feminino','5001-10000','Diariamente','Bet 365','Nao','Sim',3,5,2,10,1,5,10,7,7],
+[30,'Masculino','2501-5000','Mensalmente','Betano','Talvez','Nao',10,2,10,1,6,9,7,6,2],
+[50,'Feminino','ate1000','Semanalmente','Bet 365','Nao','Sim',8,3,7,3,9,5,10,9,8],
+[47,'Masculino','2501-5000','Semanalmente','Superbet','Talvez','Sim',8,4,8,10,10,7,6,1,8],
+[38,'Masculino','1001-2500','Mensalmente','Blaze','Talvez','Nao',5,9,1,9,4,2,4,7,8],
+[53,'Feminino','2501-5000','Mensalmente','Bet 365','Talvez','Sim',4,7,4,5,10,6,8,9,9],
+[40,'Masculino','2501-5000','Semanalmente','Sporting Bet','Sim','Sim',2,4,6,2,9,3,4,4,8],
+[35,'Feminino','10000+','Semanalmente','Blaze','Sim','Sim',4,6,3,5,1,9,3,5,1],
+[21,'Masculino','2501-5000','Diariamente','Superbet','Nao','Nao',10,5,8,8,8,6,3,1,5],
+[48,'Masculino','ate1000','Semanalmente','Bet 365','Nao','Sim',10,5,2,4,2,9,7,10,10],
+[32,'Feminino','1001-2500','Raramente','Blaze','Nao','Sim',10,10,1,10,2,4,4,5,2],
+[28,'Masculino','2501-5000','Diariamente','Blaze','Nao','Sim',1,4,5,5,8,2,4,5,10],
+[30,'Masculino','2501-5000','Mensalmente','Superbet','Talvez','Sim',3,5,10,10,5,8,2,8,5],
+[43,'Feminino','2501-5000','Semanalmente','Betano','Sim','Sim',6,10,5,1,2,4,10,10,1],
+[35,'Masculino','5001-10000','Diariamente','Bet 365','Nao','Sim',10,7,8,2,8,6,7,6,6],
+[24,'Feminino','1001-2500','Mensalmente','Blaze','Talvez','Nao',9,1,8,2,6,5,6,2,7],
+[50,'Feminino','ate1000','Raramente','Bet 365','Sim','Sim',10,8,8,1,4,5,9,3,5],
+[46,'Feminino','1001-2500','Diariamente','Bet 365','Talvez','Nao',5,9,1,9,7,2,4,2,8],
+[25,'Feminino','ate1000','Raramente','Blaze','Nao','Sim',8,8,4,8,9,3,7,4,10],
+[50,'Feminino','ate1000','Diariamente','Sporting Bet','Talvez','Sim',9,5,1,5,5,10,10,8,3],
+[46,'Masculino','1001-2500','Mensalmente','Bet 365','Nao','Sim',4,4,10,7,4,7,1,6,8],
+[42,'Masculino','2501-5000','Raramente','Outros','Nao','Sim',9,10,6,2,8,2,9,8,1],
+[27,'Masculino','2501-5000','Diariamente','Bet 365','Talvez','Sim',7,2,6,9,7,6,8,9,1],
+[22,'Masculino','2501-5000','Semanalmente','Betano','Sim','Nao',2,8,3,5,1,1,6,1,5],
+[40,'Masculino','ate1000','Semanalmente','Bet 365','Talvez','Sim',2,10,7,10,4,8,10,3,4],
+[47,'Feminino','1001-2500','Mensalmente','Superbet','Nao','Sim',9,3,2,8,6,10,5,7,5],
+[47,'Feminino','ate1000','Semanalmente','Bet 365','Sim','Nao',10,5,5,1,7,5,1,10,1],
+[49,'Feminino','10000+','Mensalmente','Betano','Talvez','Sim',4,10,5,3,2,1,5,8,1],
+[41,'Feminino','ate1000','Semanalmente','Sporting Bet','Sim','Sim',9,6,9,9,5,3,5,8,5],
+[39,'Feminino','1001-2500','Diariamente','Sporting Bet','Sim','Nao',7,9,6,2,7,1,5,9,2],
+[47,'Masculino','2501-5000','Semanalmente','Blaze','Nao','Sim',4,8,1,10,9,6,10,4,2],
+[47,'Feminino','1001-2500','Semanalmente','Betano','Talvez','Sim',8,2,2,4,9,3,7,8,6],
+[52,'Masculino','2501-5000','Diariamente','Blaze','Sim','Sim',7,5,1,6,4,8,8,4,6],
+[24,'Outro','1001-2500','Raramente','Bet 365','Sim','Sim',2,8,2,4,10,1,1,6,4],
+[26,'Feminino','1001-2500','Raramente','Bet 365','Nao','Nao',4,6,3,10,1,5,3,3,9],
+[34,'Feminino','ate1000','Raramente','Betano','Nao','Nao',10,6,1,3,5,1,3,7,9],
+[25,'Feminino','1001-2500','Mensalmente','Bet 365','Sim','Sim',10,1,9,5,8,1,1,8,7],
+[45,'Feminino','1001-2500','Raramente','Betano','Sim','Nao',2,3,5,10,10,9,6,7,10],
+[51,'Masculino','2501-5000','Semanalmente','Sporting Bet','Sim','Nao',9,4,7,8,4,7,6,8,7],
+[44,'Feminino','1001-2500','Semanalmente','Blaze','Talvez','Nao',8,2,2,2,2,7,2,6,3],
+[53,'Masculino','10000+','Mensalmente','Bet 365','Nao','Nao',7,1,5,10,5,6,2,10,9],
+[31,'Masculino','1001-2500','Raramente','Blaze','Nao','Sim',5,10,4,7,9,10,10,9,1],
+[35,'Masculino','1001-2500','Mensalmente','Superbet','Nao','Sim',3,10,7,2,3,1,2,9,4],
+[42,'Masculino','1001-2500','Semanalmente','Sporting Bet','Talvez','Nao',2,1,3,3,10,1,2,5,8],
+[45,'Masculino','1001-2500','Semanalmente','Sporting Bet','Sim','Sim',5,10,8,9,5,1,4,7,10],
+[21,'Masculino','1001-2500','Semanalmente','Betano','Sim','Sim',1,8,7,3,3,7,9,4,9],
+[53,'Feminino','5001-10000','Diariamente','Superbet','Sim','Sim',2,6,10,7,10,7,7,5,2],
+[43,'Masculino','1001-2500','Raramente','Bet 365','Talvez','Nao',2,7,2,4,7,10,7,9,2],
+[43,'Feminino','2501-5000','Semanalmente','Sporting Bet','Sim','Nao',9,9,4,6,6,3,4,2,3],
+[34,'Masculino','2501-5000','Mensalmente','Bet 365','Sim','Nao',8,8,10,10,8,10,10,6,6],
+[27,'Masculino','1001-2500','Mensalmente','Sporting Bet','Nao','Sim',2,5,8,8,1,1,6,5,2],
+[23,'Feminino','2501-5000','Semanalmente','Bet 365','Talvez','Nao',8,10,4,6,10,8,9,3,1],
+[46,'Masculino','5001-10000','Semanalmente','Sporting Bet','Nao','Sim',4,8,8,9,9,10,3,6,6],
+[36,'Masculino','5001-10000','Mensalmente','Betano','Nao','Sim',6,2,9,7,5,5,10,3,6],
+[23,'Masculino','ate1000','Semanalmente','Outros','Nao','Sim',10,2,5,9,7,6,3,9,2],
+[45,'Masculino','ate1000','Semanalmente','Outros','Nao','Nao',4,4,3,3,2,5,2,9,9],
+[51,'Masculino','1001-2500','Mensalmente','Betano','Nao','Sim',10,3,8,1,7,6,4,8,10],
+[36,'Feminino','5001-10000','Semanalmente','Betano','Talvez','Nao',4,6,10,8,8,5,7,9,9],
+[44,'Outro','5001-10000','Raramente','Betano','Sim','Nao',6,9,2,9,2,5,2,3,5],
+[46,'Feminino','ate1000','Semanalmente','Superbet','Sim','Sim',6,1,7,1,7,9,6,4,7],
+[23,'Masculino','ate1000','Raramente','Sporting Bet','Nao','Nao',3,1,5,8,3,8,8,10,1],
+[23,'Masculino','1001-2500','Diariamente','Superbet','Nao','Sim',5,4,5,2,1,4,7,10,8],
+[22,'Masculino','10000+','Mensalmente','Betano','Nao','Sim',3,5,7,1,10,6,4,10,7],
+[29,'Feminino','ate1000','Raramente','Betano','Nao','Sim',9,9,1,7,8,1,7,6,5],
+[19,'Masculino','ate1000','Semanalmente','Bet 365','Sim','Nao',6,3,1,6,9,6,3,8,8],
+[29,'Feminino','ate1000','Mensalmente','Bet 365','Sim','Sim',4,1,6,5,9,7,9,8,5],
+[20,'Feminino','ate1000','Semanalmente','Sporting Bet','Talvez','Sim',2,6,7,7,8,7,6,3,8],
+[49,'Masculino','5001-10000','Semanalmente','Betano','Nao','Sim',3,9,5,6,2,2,6,5,5],
+[46,'Feminino','1001-2500','Mensalmente','Blaze','Sim','Nao',6,10,7,5,1,2,7,6,9]
+];
+
+// Campos: 0=idade,1=genero,2=renda,3=freq,4=plat,5=fonte,6=prej,7=esc,8=emp,9=adr,10=pra,11=soc,12=ana,13=ctl,14=luc,15=dis
+
+const D = RAW.map(r=>({
+  idade:r[0],genero:r[1],renda:r[2],freq:r[3],plat:r[4],fonte:r[5],prej:r[6],
+  esc:r[7],emp:r[8],adr:r[9],pra:r[10],soc:r[11],ana:r[12],ctl:r[13],luc:r[14],dis:r[15]
+}));
+const N=D.length;
+
+// ============================================================
+// UTILS
+// ============================================================
+const cnt=(fn)=>D.filter(fn).length;
+const avg=(fn)=>(D.reduce((s,d)=>s+fn(d),0)/N);
+const avgOf=(arr,fn)=>(arr.reduce((s,d)=>s+fn(d),0)/arr.length);
+const pct=(n,t=N)=>((n/t)*100).toFixed(1);
+function cntBy(key){const m={};D.forEach(d=>{m[d[key]]=(m[d[key]]||0)+1});return m}
+function sortBy(obj,order){return order?order.map(k=>[k,obj[k]||0]):Object.entries(obj).sort((a,b)=>b[1]-a[1])}
+
+const SKEYS=['esc','emp','adr','pra','soc','ana','ctl','luc','dis'];
+const SLBL=['Escapismo','Empolgacao','Adrenalina','Prazer','Social','Analitico','Controle','Lucro','Disciplina'];
+const FREQ=['Diariamente','Semanalmente','Mensalmente','Raramente'];
+const RENDA=['ate1000','1001-2500','2501-5000','5001-10000','10000+'];
+const RENDAL=['Ate R$1k','1k-2,5k','2,5k-5k','5k-10k','10k+'];
+const FAIXA=['18-24','25-34','35-44','45+'];
+const PAL=['#00ff00','#38bdf8','#fb923c','#f472b6','#f0b429','#c084fc','#22d3ee','#f25c5c','#a3e635','#7fff00'];
+
+Chart.defaults.color='#8896b3';
+Chart.defaults.borderColor='rgba(255,255,255,.06)';
+Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
+Chart.defaults.font.size=11;
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth=8;
+Chart.defaults.plugins.legend.labels.padding=10;
+Chart.defaults.plugins.legend.labels.font={size:10};
+Chart.defaults.animation.duration=700;
+
+// ============================================================
+// DRAWER
+// ============================================================
+const overlay=document.getElementById('overlay');
+const drawer=document.getElementById('drawer');
+const kdrawer=document.getElementById('kdrawer');
+
+function openDrawer(html){
+  document.getElementById('drawer-content').innerHTML=html;
+  overlay.classList.add('open');
+  drawer.classList.add('open');
+}
+function openKDrawer(html){
+  document.getElementById('kdrawer-content').innerHTML=html;
+  overlay.classList.add('open');
+  kdrawer.classList.add('open');
+}
+function closeAll(){
+  overlay.classList.remove('open');
+  drawer.classList.remove('open');
+  kdrawer.classList.remove('open');
+}
+overlay.addEventListener('click',closeAll);
+document.getElementById('drawer-close').addEventListener('click',closeAll);
+document.getElementById('kdrawer-close').addEventListener('click',closeAll);
+
+// ============================================================
+// CHART FACTORY
+// ============================================================
+function mkCard(parentId, title, badge, hint, config, onClickData){
+  const cc=document.createElement('div');
+  cc.className='cc';
+  cc.innerHTML=`
+    <div class="cc-head">
+      <div class="cc-title">${title}</div>
+      ${badge?`<span class="cc-badge">${badge}</span>`:''}
+    </div>
+    ${hint?`<div class="cc-hint"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>${hint}</div>`:''}
+    <div class="cw"><canvas></canvas></div>`;
+  document.getElementById(parentId).appendChild(cc);
+  const ctx=cc.querySelector('canvas').getContext('2d');
+
+  // Set canvas height via aspect-ratio in style
+  const wrap=cc.querySelector('.cw');
+
+  const chartCfg={...config};
+  if(!chartCfg.options) chartCfg.options={};
+  if(!chartCfg.options.responsive) chartCfg.options.responsive=true;
+  chartCfg.options.maintainAspectRatio=true;
+
+  // Set aspect ratio based on chart type
+  const ar = (chartCfg.type==='radar'||chartCfg.type==='doughnut'||chartCfg.type==='pie') ? 1.1 : 1.6;
+  wrap.style.aspectRatio=ar;
+
+  const ch=new Chart(ctx, chartCfg);
+
+  if(onClickData){
+    const clickHandler=(e)=>{
+      const pts=ch.getElementsAtEventForMode(e,'nearest',{intersect:true},false);
+      if(pts.length){
+        const idx=pts[0].index;
+        const dsIdx=pts[0].datasetIndex;
+        const info=onClickData(idx,dsIdx,ch);
+        if(info) openDrawer(info);
+      } else {
+        // click on chart area itself = general explanation
+        if(onClickData._general) openDrawer(onClickData._general());
+      }
+    };
+    cc.addEventListener('click',(e)=>{
+      // Check if click was on canvas
+      if(e.target.tagName==='CANVAS'){
+        clickHandler(e);
+      } else {
+        // Clicked on card header = general explanation
+        if(onClickData._general) openDrawer(onClickData._general());
+      }
+    });
+    // Touch
+    cc.addEventListener('touchend',(e)=>{
+      if(e.target.tagName==='CANVAS'){
+        const touch=e.changedTouches[0];
+        const mouseEvent=new MouseEvent('click',{clientX:touch.clientX,clientY:touch.clientY});
+        clickHandler(mouseEvent);
+      }
+    });
+  }
+  return ch;
+}
+
+function drawerHtml({icon,title,sub,text,stats,tags}){
+  return `
+    <div class="drawer-icon">${icon||'📊'}</div>
+    <div class="drawer-title">${title}</div>
+    ${sub?`<div class="drawer-subtitle">${sub}</div>`:''}
+    <div class="drawer-text">${text}</div>
+    ${stats&&stats.length?`<div class="drawer-stats">${stats.map(s=>`<div class="dstat"><div class="dstat-val">${s.v}</div><div class="dstat-lbl">${s.l}</div></div>`).join('')}</div>`:''}
+    ${tags&&tags.length?`<div class="drawer-tags">${tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('')}</div>`:''}`;
+}
+
+// ============================================================
+// PRECOMPUTE
+// ============================================================
+const masc=cnt(d=>d.genero==='Masculino');
+const fem=cnt(d=>d.genero==='Feminino');
+const outro=cnt(d=>d.genero==='Outro');
+const comPrej=cnt(d=>d.prej==='Sim');
+const diarios=cnt(d=>d.freq==='Diariamente');
+const consRenda=cnt(d=>d.fonte==='Sim');
+const talvez=cnt(d=>d.fonte==='Talvez');
+const idadeMedia=(D.reduce((s,d)=>s+d.idade,0)/N).toFixed(1);
+const freqs=cntBy('freq');
+const plats=cntBy('plat');
+const platSorted=sortBy(plats);
+const rendas=cntBy('renda');
+const fontes=cntBy('fonte');
+const generos=cntBy('genero');
+const scaleavgs=SKEYS.map(k=>(D.reduce((s,d)=>s+d[k],0)/N).toFixed(1));
+
+function faixa(idade){
+  if(idade<25)return'18-24';if(idade<35)return'25-34';if(idade<45)return'35-44';return'45+';
+}
+const faixas=cntBy('renda');// reuse
+const faixaAge={};
+D.forEach(d=>{const f=faixa(d.idade);faixaAge[f]=(faixaAge[f]||0)+1});
+
+// ============================================================
+// SECTION: VISAO GERAL
+// ============================================================
+// KPIs
+function renderKPIs(id, cards){
+  const el=document.getElementById(id);
+  el.innerHTML=cards.map((c,i)=>`
+    <div class="kcard ${c.cls}" data-ki="${i}" style="animation-delay:${i*.06}s">
+      <div class="kcard-icon">${c.icon}</div>
+      <div class="kcard-val">${c.val}</div>
+      <div class="kcard-lbl">${c.lbl}</div>
+      <div class="kcard-sub">${c.sub}</div>
+    </div>`).join('');
+  el.querySelectorAll('.kcard').forEach((card,i)=>{
+    card.addEventListener('click',()=>{openKDrawer(drawerHtml(cards[i].info))});
+    card.addEventListener('touchend',(e)=>{e.preventDefault();openKDrawer(drawerHtml(cards[i].info))});
+  });
+}
+
+renderKPIs('kpi-geral',[
+  {icon:'👥',val:N,lbl:'Respondentes',sub:'amostra total',cls:'c-blue',info:{icon:'👥',title:'Total de Respondentes',sub:'Amostra da pesquisa',text:`A pesquisa coletou dados de <strong>${N} pessoas</strong> sobre seus habitos de apostas online no Brasil. A amostra inclui apostadores de diferentes generos, faixas etarias e niveis de renda, permitindo uma analise comportamental abrangente.`,stats:[{v:N,l:'Total'},{v:idadeMedia+'a',l:'Idade media'}],tags:[{t:'Pesquisa qualitativa',c:'info'},{t:'Brasil',c:'accent'}]}},
+  {icon:'📅',val:idadeMedia,lbl:'Idade Media',sub:'anos dos respondentes',cls:'c-cyan',info:{icon:'📅',title:'Perfil Etario',sub:'Faixa de idade predominante',text:`A idade media dos apostadores na pesquisa e de <strong>${idadeMedia} anos</strong>. O grupo mais jovem (18-24 anos) representa ${pct(faixaAge['18-24']||0)}% dos respondentes. Isso indica que apostas online atraem principalmente adultos jovens e de meia-idade.`,stats:[{v:faixaAge['18-24']||0,l:'18-24 anos'},{v:faixaAge['25-34']||0,l:'25-34 anos'}],tags:[{t:'Adultos jovens predominam',c:'warning'},{t:'Diversidade etaria',c:'info'}]}},
+  {icon:'💸',val:pct(comPrej)+'%',lbl:'Com Prejuizo',sub:`${comPrej} de ${N} resp.`,cls:'c-red',info:{icon:'💸',title:'Prejuizos Significativos',sub:'Percentual que ja teve perdas',text:`<strong>${pct(comPrej)}%</strong> dos respondentes (${comPrej} pessoas) declararam ja ter tido prejuizos significativos com apostas. Isso e um indicador critico de risco financeiro associado ao comportamento de apostas online no Brasil.`,stats:[{v:comPrej,l:'Com prejuizo'},{v:N-comPrej,l:'Sem prejuizo'}],tags:[{t:'Risco financeiro alto',c:'danger'},{t:'Maioria ja perdeu dinheiro',c:'warning'}]}},
+  {icon:'⚡',val:pct(diarios)+'%',lbl:'Apostam Diario',sub:`${diarios} respondentes`,cls:'c-yellow',info:{icon:'⚡',title:'Apostadores Diarios',sub:'Frequencia mais intensa',text:`<strong>${pct(diarios)}%</strong> dos respondentes apostam todos os dias. Esse nivel de frequencia e considerado alto risco, pois esta associado a comportamentos compulsivos e a maior probabilidade de prejuizos financeiros acumulados.`,stats:[{v:diarios,l:'Diariamente'},{v:freqs['Semanalmente']||0,l:'Semanalmente'}],tags:[{t:'Alto risco de vicio',c:'danger'},{t:'Frequencia preocupante',c:'warning'}]}}
+]);
+
+// Chart 1: Frequencia
+const freqColors=['#f25c5c','#fb923c','#f0b429','#22d37a'];
+mkCard('charts-geral','Frequencia de Apostas','distribuicao','Toque em uma fatia para saber mais',{
+  type:'doughnut',
+  data:{labels:FREQ,datasets:[{data:FREQ.map(f=>freqs[f]||0),backgroundColor:freqColors,borderWidth:0,hoverOffset:10}]},
+  options:{cutout:'64%',plugins:{legend:{position:'bottom'}}}
+},(idx)=>drawerHtml({
+  icon:['⚡','📅','🗓️','🌙'][idx],
+  title:`Apostadores ${FREQ[idx]}`,
+  sub:`${FREQ[idx].toLowerCase()} — ${freqs[FREQ[idx]]||0} pessoas (${pct(freqs[FREQ[idx]]||0)}%)`,
+  text:{
+    Diariamente:`<strong>${freqs['Diariamente']||0} respondentes (${pct(freqs['Diariamente']||0)}%)</strong> apostam todos os dias. Essa frequencia e a mais preocupante do ponto de vista de saude financeira e comportamental. Apostadores diarios tem maior exposicao ao risco e maior probabilidade de desenvolver dependencia.`,
+    Semanalmente:`<strong>${freqs['Semanalmente']||0} respondentes (${pct(freqs['Semanalmente']||0)}%)</strong> apostam toda semana — o grupo mais numeroso. A frequencia semanal indica envolvimento regular, mas com algum nivel de controle. Ainda assim, pode levar a perdas acumulativas significativas.`,
+    Mensalmente:`<strong>${freqs['Mensalmente']||0} respondentes (${pct(freqs['Mensalmente']||0)}%)</strong> apostam mensalmente. Esse e o perfil mais controlado, geralmente associado a apostadores recreativos que tratam as apostas como entretenimento ocasional.`,
+    Raramente:`<strong>${freqs['Raramente']||0} respondentes (${pct(freqs['Raramente']||0)}%)</strong> apostam raramente. Esse grupo tem o menor risco de prejuizo acumulado, mas ainda pode sofrer perdas pontuais significativas em momentos de impulsividade.`
+  }[FREQ[idx]],
+  stats:[{v:freqs[FREQ[idx]]||0,l:'Respondentes'},{v:pct(freqs[FREQ[idx]]||0)+'%',l:'Da amostra'}],
+  tags:idx===0?[{t:'Alto risco',c:'danger'},{t:'Monitorar',c:'warning'}]:idx===1?[{t:'Risco moderado',c:'warning'},{t:'Grupo dominante',c:'info'}]:[{t:'Baixo risco',c:'success'},{t:'Controlado',c:'info'}]
+}));
+
+// Chart 2: Plataformas
+mkCard('charts-geral','Plataformas Mais Utilizadas',`${platSorted.length} plataformas`,'Toque em uma barra para ver detalhes',{
+  type:'bar',
+  data:{labels:platSorted.map(e=>e[0]),datasets:[{data:platSorted.map(e=>e[1]),backgroundColor:PAL.slice(0,platSorted.length),borderRadius:7,borderSkipped:false}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false}}}}
+},(idx)=>{
+  const [plat,n]=platSorted[idx];
+  const platUsers=D.filter(d=>d.plat===plat);
+  const platPrej=platUsers.filter(d=>d.prej==='Sim').length;
+  return drawerHtml({
+    icon:'📱',title:`Plataforma: ${plat}`,sub:`${n} usuarios (${pct(n)}% da amostra)`,
+    text:`A plataforma <strong>${plat}</strong> e utilizada por <strong>${n} respondentes</strong>, o que representa ${pct(n)}% da amostra total. Entre os usuarios desta plataforma, <strong>${platPrej} (${pct(platPrej,n)}%)</strong> ja tiveram prejuizos significativos.`,
+    stats:[{v:n,l:'Usuarios'},{v:pct(platPrej,n)+'%',l:'Com prejuizo'}],
+    tags:platPrej/n>0.5?[{t:'Alta taxa de prejuizo',c:'danger'}]:[{t:'Taxa moderada de risco',c:'warning'},{t:'Popular na amostra',c:'info'}]
+  });
+});
+
+// Chart 3: Radar escalas
+mkCard('charts-geral','Perfil Psicologico Geral','media 1-10','Toque em um ponto do radar para saber mais',{
+  type:'radar',
+  data:{labels:SLBL,datasets:[{label:'Media Geral',data:scaleavgs,backgroundColor:'rgba(0,255,0,.08)',borderColor:'#00ff00',pointBackgroundColor:'#00ff00',pointRadius:5,pointHoverRadius:7}]},
+  options:{scales:{r:{beginAtZero:true,max:10,ticks:{stepSize:2,backdropColor:'transparent'},grid:{color:'rgba(255,255,255,.07)'},angleLines:{color:'rgba(255,255,255,.07)'},pointLabels:{font:{size:10}}}},plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  const key=SKEYS[idx];
+  const high=cnt(d=>d[key]>=7);
+  const med=cnt(d=>d[key]>=4&&d[key]<7);
+  const low=cnt(d=>d[key]<4);
+  const explanations={
+    esc:`O <strong>Escapismo</strong> mede se o apostador usa as apostas para fugir dos problemas cotidianos. Media de <strong>${scaleavgs[idx]}/10</strong>. Um score alto indica que a pessoa usa apostas como mecanismo de fuga emocional, o que e um fator de risco para dependencia.`,
+    emp:`A <strong>Empolgacao</strong> mede a euforia sentida durante as apostas. Media de <strong>${scaleavgs[idx]}/10</strong>. Scores altos indicam que a pessoa busca ativamente a estimulacao emocional, podendo levar a apostas cada vez maiores para manter o mesmo nivel de excitacao.`,
+    adr:`A <strong>Adrenalina</strong> mede a busca pela emocao e risco. Media de <strong>${scaleavgs[idx]}/10</strong>. Pessoas com alto score de adrenalina tendem a preferir apostas de maior risco e retorno, aumentando a probabilidade de perdas significativas.`,
+    pra:`O <strong>Prazer</strong> mede a satisfacao obtida ao apostar. Media de <strong>${scaleavgs[idx]}/10</strong>. Diferente da adrenalina, o prazer esta associado a uma sensacao de bem-estar mais duradoura, podendo criar vinculos positivos com o ato de apostar.`,
+    soc:`O componente <strong>Social</strong> mede se as apostas sao feitas em grupo ou por influencia social. Media de <strong>${scaleavgs[idx]}/10</strong>. Apostas sociais podem parecer menos arriscadas, mas a pressao de grupo pode levar a decisoes impulsivas.`,
+    ana:`A escala <strong>Analitica</strong> mede o quanto a pessoa baseia suas apostas em dados e estatisticas. Media de <strong>${scaleavgs[idx]}/10</strong>. Apostadores analiticos tendem a ter mais controle e a perder menos dinheiro a longo prazo.`,
+    ctl:`O <strong>Controle de Impulsos</strong> mede a capacidade de resistir a apostas por impulso. Media de <strong>${scaleavgs[idx]}/10</strong>. E um dos indicadores mais importantes — scores baixos estao fortemente associados a prejuizos financeiros.`,
+    luc:`A orientacao para o <strong>Lucro</strong> mede se o objetivo principal e ganhar dinheiro. Media de <strong>${scaleavgs[idx]}/10</strong>. Pessoas muito orientadas a lucro tendem a continuar apostando mesmo apos perdas, tentando "recuperar" o dinheiro perdido.`,
+    dis:`A <strong>Disciplina</strong> mede o autocontrole e a organizacao nas apostas. Media de <strong>${scaleavgs[idx]}/10</strong>. Apostadores disciplinados estabelecem limites de gasto e os respeitam, o que e o principal fator de protecao contra prejuizos graves.`
+  };
+  return drawerHtml({
+    icon:'🧠',title:SLBL[idx],sub:`Score medio: ${scaleavgs[idx]}/10`,
+    text:explanations[key],
+    stats:[{v:high,l:'Score alto (>=7)'},{v:scaleavgs[idx]+'/10',l:'Media geral'}],
+    tags:+scaleavgs[idx]>=6?[{t:'Predominante nesta amostra',c:'warning'}]:[{t:'Nao dominante',c:'info'}]
+  });
+});
+
+// Chart 4: Perfil apostador
+function calcPerfil(d){
+  const emoc=(d.esc+d.emp+d.adr+d.pra)/4;
+  const rac=(d.ana+d.ctl+d.dis)/3;
+  if(rac>=7)return'Analitico/Racional';
+  if(emoc>=7)return'Emocional';
+  if(d.luc>=8)return'Orientado a Lucro';
+  if(d.soc>=7)return'Recreativo/Social';
+  return emoc>rac?'Emocional':'Analitico/Racional';
+}
+const perfis={};D.forEach(d=>{const p=calcPerfil(d);perfis[p]=(perfis[p]||0)+1});
+const perfSorted=sortBy(perfis);
+const perfColors=['#00ff00','#f472b6','#38bdf8','#fb923c'];
+const perfExpl={
+  'Analitico/Racional':'Esse perfil caracteriza apostadores que usam dados, estatisticas e analises para tomar decisoes. Sao mais metodicos, menos impulsivos e geralmente tem melhor controle de seus gastos com apostas.',
+  'Emocional':'Apostadores emocionais buscam a empolgacao, a adrenalina e o prazer das apostas. Sao mais vulneraveis a continuar apostando mesmo com prejuizo, pois a motivacao e o estado emocional, nao o retorno financeiro.',
+  'Orientado a Lucro':'Esses apostadores tem como objetivo principal ganhar dinheiro. Frequentemente subestimam o risco e podem desenvolver o comportamento de "perseguir perdas" — apostar mais para recuperar o que perderam.',
+  'Recreativo/Social':'Apostam principalmente por diversao ou influencia social. Tem o menor risco de dependencia, mas podem ser influenciados pelo grupo a apostar alem do planejado.'
+};
+const perfTags={'Analitico/Racional':[{t:'Baixo risco',c:'success'},{t:'Racional',c:'info'}],'Emocional':[{t:'Alto risco emocional',c:'danger'},{t:'Impulsivo',c:'warning'}],'Orientado a Lucro':[{t:'Risco de perseguir perdas',c:'danger'},{t:'Objetivo financeiro',c:'warning'}],'Recreativo/Social':[{t:'Risco moderado',c:'warning'},{t:'Social',c:'info'}]};
+mkCard('charts-geral','Perfil do Apostador','classificacao automatica','Toque em uma fatia para ver o perfil detalhado',{
+  type:'doughnut',
+  data:{labels:perfSorted.map(e=>e[0]),datasets:[{data:perfSorted.map(e=>e[1]),backgroundColor:perfColors,borderWidth:0,hoverOffset:10}]},
+  options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  const [perf,n]=perfSorted[idx];
+  return drawerHtml({
+    icon:['🎯','❤️','💰','🎉']['Analitico/RacionalEmocionalOrientado a LucroRecreativo/Social'.indexOf(perf)>=0?['Analitico/Racional','Emocional','Orientado a Lucro','Recreativo/Social'].indexOf(perf):0],
+    title:`Perfil: ${perf}`,sub:`${n} respondentes (${pct(n)}%)`,
+    text:perfExpl[perf]||'Perfil misto com caracteristicas diversas.',
+    stats:[{v:n,l:'Respondentes'},{v:pct(n)+'%',l:'Da amostra'}],
+    tags:perfTags[perf]||[{t:'Perfil identificado',c:'info'}]
+  });
+});
+
+// ============================================================
+// SECTION: PERFIL DEMOGRAFICO
+// ============================================================
+renderKPIs('kpi-perfil',[
+  {icon:'♂️',val:masc,lbl:'Masculino',sub:pct(masc)+'% da amostra',cls:'c-blue',info:{icon:'♂️',title:'Respondentes Masculinos',sub:pct(masc)+'% da amostra',text:`<strong>${masc} respondentes</strong> se identificaram como masculinos, representando ${pct(masc)}% da amostra. O maior numero de homens na pesquisa pode refletir a maior prevalencia de apostas online entre o genero masculino no Brasil.`,stats:[{v:masc,l:'Masculino'},{v:pct(masc)+'%',l:'Da amostra'}],tags:[{t:'Genero predominante',c:'info'}]}},
+  {icon:'♀️',val:fem,lbl:'Feminino',sub:pct(fem)+'% da amostra',cls:'c-pink',info:{icon:'♀️',title:'Respondentes Femininas',sub:pct(fem)+'% da amostra',text:`<strong>${fem} respondentes</strong> se identificaram como femininas, representando ${pct(fem)}% da amostra. A presenca feminina significativa indica que apostas online nao sao exclusivas do publico masculino, com as mulheres representando um segmento crescente.`,stats:[{v:fem,l:'Feminino'},{v:pct(fem)+'%',l:'Da amostra'}],tags:[{t:'Crescimento feminino no setor',c:'info'}]}},
+  {icon:'🌈',val:outro,lbl:'Outro',sub:pct(outro)+'% da amostra',cls:'c-purple',info:{icon:'🌈',title:'Outro genero',sub:pct(outro)+'% da amostra',text:`<strong>${outro} respondentes</strong> se identificaram com outro genero ou nao-binario, representando ${pct(outro)}% da amostra.`,stats:[{v:outro,l:'Outro'},{v:pct(outro)+'%',l:'Da amostra'}],tags:[{t:'Diversidade de genero',c:'accent'}]}},
+  {icon:'📊',val:pct(cnt(d=>d.renda==='ate1000'))+'%',lbl:'Renda ate R$1k',sub:'faixa mais baixa',cls:'c-red',info:{icon:'📊',title:'Renda ate R$1.000',sub:'Faixa de menor renda',text:`<strong>${pct(cnt(d=>d.renda==='ate1000'))}%</strong> dos respondentes tem renda mensal de ate R$1.000. E preocupante que pessoas de baixa renda apostem, pois as perdas representam uma parcela maior de seu orcamento, com impacto financeiro mais severo.`,stats:[{v:cnt(d=>d.renda==='ate1000'),l:'Respondentes'},{v:pct(cnt(d=>d.renda==='ate1000'))+'%',l:'Da amostra'}],tags:[{t:'Vulnerabilidade financeira',c:'danger'},{t:'Monitorar',c:'warning'}]}}
+]);
+
+// Genero
+mkCard('charts-perfil','Distribuicao por Genero','total','Toque para ver detalhes do genero',{
+  type:'doughnut',
+  data:{labels:['Masculino','Feminino','Outro'],datasets:[{data:[masc,fem,outro],backgroundColor:['#38bdf8','#f472b6','#c084fc'],borderWidth:0,hoverOffset:10}]},
+  options:{cutout:'64%',plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  const labels=['Masculino','Feminino','Outro'];
+  const vals=[masc,fem,outro];
+  const colors=['Masculino','Feminino','Outro'];
+  return drawerHtml({
+    icon:['♂️','♀️','🌈'][idx],title:`Genero: ${labels[idx]}`,sub:`${vals[idx]} respondentes (${pct(vals[idx])}%)`,
+    text:`O grupo <strong>${labels[idx]}</strong> representa <strong>${pct(vals[idx])}%</strong> da amostra (${vals[idx]} respondentes). ${idx===0?'Homens sao o grupo majoritario, refletindo o perfil tipico de apostadores online no Brasil, embora essa diferenca esteja diminuindo nos ultimos anos.':idx===1?'A participacao feminina e expressiva e crescente no mercado de apostas online. Pesquisas mostram que mulheres apostam por razoes diferentes dos homens, valorizando mais o entretenimento do que o lucro.':'Grupo que se identifica com outro genero ou nao-binario, representando a diversidade da amostra.'}`,
+    stats:[{v:vals[idx],l:'Respondentes'},{v:pct(vals[idx])+'%',l:'Da amostra'}],
+    tags:[{t:'Demografico',c:'info'}]
+  });
+});
+
+// Faixa etaria
+const faixaData=FAIXA.map(f=>faixaAge[f]||0);
+mkCard('charts-perfil','Faixa Etaria','distribuicao','Toque em uma barra para ver o perfil da faixa',{
+  type:'bar',
+  data:{labels:FAIXA,datasets:[{data:faixaData,backgroundColor:['#00ff00','#38bdf8','#7fff00','#f0b429'],borderRadius:8,borderSkipped:false}]},
+  options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false},beginAtZero:true}}}
+},(idx)=>{
+  const faixaExpl={
+    '18-24':'Apostadores jovens (18-24 anos) sao atraidos principalmente pela empolgacao e pelo aspecto social das apostas. Sao mais impulsivos e mais suscetíveis a influencias de redes sociais e influenciadores digitais que promovem apostas.',
+    '25-34':'A faixa dos 25-34 anos e a mais numerosa. Estao no inicio da vida profissional, com alguma renda disponivel, mas frequentemente sem o habito de poupanca. A combinacao de renda e impulsividade jovem aumenta o risco.',
+    '35-44':'Apostadores de 35-44 anos geralmente tem mais estabilidade financeira, mas tambem mais responsabilidades. Apostam com mais cautela, embora alguns busquem as apostas como "escapismo" do estresse cotidiano.',
+    '45+':'O grupo mais maduro (45+) tende a ser mais analitico e disciplinado. Porem, quando apostam por escapismo, podem comprometer a renda familiar ou a poupanca para aposentadoria.'
+  };
+  return drawerHtml({
+    icon:'📅',title:`Faixa: ${FAIXA[idx]} anos`,sub:`${faixaData[idx]} respondentes (${pct(faixaData[idx])}%)`,
+    text:faixaExpl[FAIXA[idx]],
+    stats:[{v:faixaData[idx],l:'Respondentes'},{v:pct(faixaData[idx])+'%',l:'Da amostra'}],
+    tags:[{t:'Faixa etaria',c:'info'}]
+  });
+});
+
+// Renda
+const rendaData=RENDA.map(r=>rendas[r]||0);
+mkCard('charts-perfil','Faixa de Renda Mensal','renda mensal','Toque para ver o perfil de risco por renda',{
+  type:'bar',
+  data:{labels:RENDAL,datasets:[{data:rendaData,backgroundColor:['#f25c5c','#fb923c','#f0b429','#22d37a','#38bdf8'],borderRadius:8,borderSkipped:false}]},
+  options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false},beginAtZero:true}}}
+},(idx)=>{
+  const rendaExpl=[
+    `Renda de <strong>ate R$1.000</strong>: Apostadores de baixa renda que perdem dinheiro apostando sofrem o impacto mais severo. Uma perda de R$200 pode comprometer o pagamento de contas basicas. ${rendaData[idx]} respondentes nesta faixa.`,
+    `Renda entre <strong>R$1.001 e R$2.500</strong>: Faixa mais representada na pesquisa (${rendaData[idx]} respondentes). Renda media-baixa com alguma margem para lazer, mas apostas excessivas podem rapidamente consumir toda a reserva disponivel.`,
+    `Renda entre <strong>R$2.501 e R$5.000</strong>: Com ${rendaData[idx]} respondentes, essa faixa tem mais capacidade financeira mas tambem maiores apostas. O risco esta em aumentar os valores apostados conforme a renda cresce.`,
+    `Renda entre <strong>R$5.001 e R$10.000</strong>: ${rendaData[idx]} respondentes. Apostadores de renda media-alta frequentemente subestimam o risco por sentirem que "podem pagar" eventuais perdas.`,
+    `Renda <strong>acima de R$10.000</strong>: ${rendaData[idx]} respondentes. Mesmo com alta renda, apostas descontroladas podem levar a perdas significativas. Apostadores de alta renda tendem a fazer apostas maiores.`
+  ];
+  return drawerHtml({
+    icon:'💰',title:`Renda: ${RENDAL[idx]}`,sub:`${rendaData[idx]} respondentes`,
+    text:rendaExpl[idx],
+    stats:[{v:rendaData[idx],l:'Respondentes'},{v:pct(rendaData[idx])+'%',l:'Da amostra'}],
+    tags:idx===0?[{t:'Maior vulnerabilidade',c:'danger'}]:idx===4?[{t:'Menor impacto relativo',c:'success'}]:[{t:'Risco proporcional a renda',c:'warning'}]
+  });
+});
+
+// Genero x Faixa etaria
+const faixaGenData={m:FAIXA.map(f=>D.filter(d=>d.genero==='Masculino'&&faixa(d.idade)===f).length),f:FAIXA.map(f=>D.filter(d=>d.genero==='Feminino'&&faixa(d.idade)===f).length)};
+mkCard('charts-perfil','Idade por Genero','cruzamento','Toque em uma barra para ver o cruzamento',{
+  type:'bar',
+  data:{labels:FAIXA,datasets:[{label:'Masculino',data:faixaGenData.m,backgroundColor:'#38bdf8',borderRadius:6,borderSkipped:false},{label:'Feminino',data:faixaGenData.f,backgroundColor:'#f472b6',borderRadius:6,borderSkipped:false}]},
+  options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false}},y:{grid:{display:false},beginAtZero:true}}}
+},(idx,dsIdx)=>{
+  const gen=dsIdx===0?'Masculino':'Feminino';
+  const n=dsIdx===0?faixaGenData.m[idx]:faixaGenData.f[idx];
+  return drawerHtml({
+    icon:dsIdx===0?'♂️':'♀️',
+    title:`${gen}, ${FAIXA[idx]} anos`,sub:`${n} respondentes`,
+    text:`Existem <strong>${n} apostadores ${gen.toLowerCase()} na faixa de ${FAIXA[idx]} anos</strong>. ${dsIdx===0?'Homens tendem a ser mais numerosos em quase todas as faixas etarias nas pesquisas de apostas online.':'A presenca feminina em apostas online e um fenomeno crescente, especialmente entre 25-44 anos.'}`,
+    stats:[{v:n,l:'Respondentes'},{v:FAIXA[idx]+'a',l:'Faixa etaria'}],
+    tags:[{t:gen,c:'info'},{t:FAIXA[idx]+' anos',c:'accent'}]
+  });
+});
+
+// ============================================================
+// SECTION: COMPORTAMENTO
+// ============================================================
+renderKPIs('kpi-comp',[
+  {icon:'✅',val:consRenda,lbl:'Consideram Renda',sub:pct(consRenda)+'% dizem sim',cls:'c-green',info:{icon:'✅',title:'Apostas como Fonte de Renda',sub:'Respondentes que dizem "Sim"',text:`<strong>${consRenda} respondentes (${pct(consRenda)}%)</strong> consideram ou ja consideraram apostas como fonte de renda extra ou principal. Esse comportamento e preocupante pois as casas de apostas tem vantagem matematica a longo prazo — e impossivel depender de apostas como renda sustentavel.`,stats:[{v:consRenda,l:'Consideram renda'},{v:pct(consRenda)+'%',l:'Da amostra'}],tags:[{t:'Ilusao financeira perigosa',c:'danger'},{t:'Risco alto',c:'warning'}]}},
+  {icon:'🤔',val:talvez,lbl:'Talvez no Futuro',sub:pct(talvez)+'% indeciso',cls:'c-yellow',info:{icon:'🤔',title:'Talvez no Futuro',sub:'Em cima do muro sobre apostas como renda',text:`<strong>${talvez} respondentes (${pct(talvez)}%)</strong> nao descartam a possibilidade de usar apostas como fonte de renda no futuro. Junto com os ${consRenda} que ja consideram, isso mostra que <strong>${pct(consRenda+talvez)}%</strong> da amostra tem algum pensamento sobre monetizacao das apostas.`,stats:[{v:talvez,l:'Talvez'},{v:pct(consRenda+talvez)+'%',l:'Consideram/Talvez'}],tags:[{t:'Risco latente',c:'warning'},{t:'Educacao financeira necessaria',c:'info'}]}},
+  {icon:'💥',val:pct(comPrej)+'%',lbl:'Com Prejuizo',sub:`${comPrej} tiveram perdas`,cls:'c-red',info:{icon:'💥',title:'Apostadores com Prejuizo',sub:'Percentual com perdas significativas',text:`<strong>${comPrej} respondentes (${pct(comPrej)}%)</strong> ja tiveram prejuizos significativos. Isso representa a maioria absoluta da amostra. Os prejuizos mais comuns ocorrem entre apostadores que combinam alta frequencia, baixo controle de impulsos e a crenca de que apostas podem ser uma fonte de renda.`,stats:[{v:comPrej,l:'Com prejuizo'},{v:N-comPrej,l:'Sem prejuizo'}],tags:[{t:'Maioria com perdas',c:'danger'},{t:'Dado critico',c:'warning'}]}},
+  {icon:'🔁',val:freqs['Semanalmente']||0,lbl:'Apostam Semana',sub:pct(freqs['Semanalmente']||0)+'% do total',cls:'c-orange',info:{icon:'🔁',title:'Apostadores Semanais',sub:'Grupo mais numeroso',text:`<strong>${freqs['Semanalmente']||0} respondentes (${pct(freqs['Semanalmente']||0)}%)</strong> apostam toda semana. E o grupo mais numeroso da pesquisa. A frequencia semanal, embora nao seja a mais intensa, acumula exposicao ao risco ao longo do tempo e pode facilmente evoluir para apostas diarias.`,stats:[{v:freqs['Semanalmente']||0,l:'Semanais'},{v:diarios,l:'Diarios'}],tags:[{t:'Grupo dominante',c:'info'},{t:'Risco moderado-alto',c:'warning'}]}}
+]);
+
+// Fonte de renda
+const fonteColors=['#22d37a','#f0b429','#f25c5c'];
+const fonteLabels=['Sim','Talvez','Nao'];
+mkCard('charts-comp','Considera Apostas como Fonte de Renda?','sim/talvez/nao','Toque em cada fatia para entender o risco',{
+  type:'doughnut',
+  data:{labels:fonteLabels,datasets:[{data:fonteLabels.map(f=>fontes[f]||0),backgroundColor:fonteColors,borderWidth:0,hoverOffset:10}]},
+  options:{cutout:'64%',plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  const n=fontes[fonteLabels[idx]]||0;
+  const expl=['O grupo <strong>"Sim"</strong> representa apostadores que efetivamente consideram as apostas como fonte de renda. Essa percepcao e falsa a longo prazo — as casas de apostas sao empresas lucrativas exatamente porque a matematica favorece a casa. Esses apostadores tem maior risco de perdas acumuladas tentando "profissionalizar" suas apostas.','O grupo <strong>"Talvez no Futuro"</strong> esta em fase de avaliacao. Sao apostadores que nao descartam a ideia de monetizar as apostas. Com educacao financeira adequada e transparencia sobre as odds, muitos poderiam rever essa posicao.','O grupo <strong>"Nao"</strong> e o mais saudavel — apostadores que claramente separam apostas de fonte de renda, tratando como entretenimento com custo definido. Esse e o comportamento mais sustentavel financeiramente.'];
+  return drawerHtml({
+    icon:['✅','🤔','❌'][idx],title:`Considera como renda: ${fonteLabels[idx]}`,sub:`${n} respondentes (${pct(n)}%)`,
+    text:expl[idx],
+    stats:[{v:n,l:'Respondentes'},{v:pct(n)+'%',l:'Da amostra'}],
+    tags:idx===0?[{t:'Crenca de risco',c:'danger'},{t:'Ilusao financeira',c:'warning'}]:idx===1?[{t:'Risco latente',c:'warning'},{t:'Educacao necessaria',c:'info'}]:[{t:'Comportamento saudavel',c:'success'}]
+  });
+});
+
+// Prejuizo
+mkCard('charts-comp','Ja Teve Prejuizos Significativos?','sim/nao','Toque para ver analise de risco',{
+  type:'doughnut',
+  data:{labels:['Sim','Nao'],datasets:[{data:[comPrej,N-comPrej],backgroundColor:['#f25c5c','#22d37a'],borderWidth:0,hoverOffset:10}]},
+  options:{cutout:'64%',plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  return drawerHtml({
+    icon:idx===0?'💸':'✅',
+    title:idx===0?`Com prejuizo: ${comPrej} respondentes`:`Sem prejuizo: ${N-comPrej} respondentes`,
+    sub:pct(idx===0?comPrej:N-comPrej)+'% da amostra',
+    text:idx===0?`<strong>${comPrej} apostadores (${pct(comPrej)}%)</strong> ja tiveram prejuizos significativos. Quando combinamos esse dado com a frequencia de apostas e as escalas psicologicas, vemos que apostadores emocionais com baixo controle de impulsos sao os mais afetados. A maioria dos prejuizos ocorre em sessoes de tentativa de recuperar perdas anteriores.`:`<strong>${N-comPrej} respondentes (${pct(N-comPrej)}%)</strong> afirmam nao ter tido prejuizos significativos. Esse grupo tende a ter scores mais altos em Disciplina e Controle de Impulsos, e trata apostas como entretenimento com orcamento definido.`,
+    stats:[{v:idx===0?comPrej:N-comPrej,l:'Respondentes'},{v:pct(idx===0?comPrej:N-comPrej)+'%',l:'Da amostra'}],
+    tags:idx===0?[{t:'Prejuizo confirmado',c:'danger'}]:[{t:'Sem perdas reportadas',c:'success'}]
+  });
+});
+
+// Prejuizo por frequencia
+const prejFreq={};
+FREQ.forEach(f=>{prejFreq[f]={s:D.filter(d=>d.freq===f&&d.prej==='Sim').length,n:D.filter(d=>d.freq===f&&d.prej==='Nao').length}});
+mkCard('charts-comp','Prejuizo por Frequencia de Apostas','empilhado','Toque em uma barra para ver a relacao',{
+  type:'bar',
+  data:{labels:FREQ,datasets:[{label:'Com prejuizo',data:FREQ.map(f=>prejFreq[f].s),backgroundColor:'#f25c5c',borderRadius:5,borderSkipped:false},{label:'Sem prejuizo',data:FREQ.map(f=>prejFreq[f].n),backgroundColor:'#22d37a',borderRadius:5,borderSkipped:false}]},
+  options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},stacked:true},y:{grid:{display:false},stacked:true,beginAtZero:true}}}
+},(idx,dsIdx)=>{
+  const f=FREQ[idx];
+  const n=dsIdx===0?prejFreq[f].s:prejFreq[f].n;
+  const total=(prejFreq[f].s+prejFreq[f].n);
+  const pctLocal=pct(n,total);
+  return drawerHtml({
+    icon:dsIdx===0?'💸':'✅',
+    title:`${dsIdx===0?'Com':'Sem'} prejuizo — Freq. ${f}`,
+    sub:`${n} de ${total} apostadores ${f.toLowerCase()} (${pctLocal}%)`,
+    text:`Entre os apostadores que apostam <strong>${f.toLowerCase()}</strong>, <strong>${pct(prejFreq[f].s,total)}%</strong> ja tiveram prejuizos significativos. ${idx===0?'A frequencia diaria apresenta o maior risco absoluto — a exposicao constante reduz o "autocontrole" ao longo do dia.':idx===1?'Apostadores semanais formam o maior grupo, e uma taxa de prejuizo expressiva indica que a frequencia semanal nao e suficiente para evitar perdas.':idx===2?'Apostadores mensais tem menor exposicao ao risco, mas apostas ocasionais podem ser de maior valor.':'Mesmo apostando raramente, alguns sofrem prejuizos — frequentemente em apostas de alto valor por impulsividade em ocasioes especiais.'}`,
+    stats:[{v:prejFreq[f].s,l:'Com prejuizo'},{v:pct(prejFreq[f].s,total)+'%',l:'Taxa de prejuizo'}],
+    tags:idx===0?[{t:'Maior risco absoluto',c:'danger'}]:idx===1?[{t:'Risco acumulativo',c:'warning'}]:[{t:'Menor exposicao',c:'success'}]
+  });
+});
+
+// Prejuizo por renda
+const prejRenda={};
+RENDA.forEach(r=>{prejRenda[r]={s:D.filter(d=>d.renda===r&&d.prej==='Sim').length,n:D.filter(d=>d.renda===r&&d.prej==='Nao').length}});
+mkCard('charts-comp','Prejuizo por Faixa de Renda','empilhado','Toque para ver impacto por nivel de renda',{
+  type:'bar',
+  data:{labels:RENDAL,datasets:[{label:'Com prejuizo',data:RENDA.map(r=>prejRenda[r].s),backgroundColor:'#f25c5c',borderRadius:5,borderSkipped:false},{label:'Sem prejuizo',data:RENDA.map(r=>prejRenda[r].n),backgroundColor:'#22d37a',borderRadius:5,borderSkipped:false}]},
+  options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},stacked:true},y:{grid:{display:false},stacked:true,beginAtZero:true}}}
+},(idx,dsIdx)=>{
+  const r=RENDA[idx];
+  const n=dsIdx===0?prejRenda[r].s:prejRenda[r].n;
+  const total=(prejRenda[r].s+prejRenda[r].n);
+  return drawerHtml({
+    icon:'💰',title:`${RENDAL[idx]} — ${dsIdx===0?'com':'sem'} prejuizo`,sub:`${n} de ${total} respondentes nesta faixa`,
+    text:`Na faixa de renda <strong>${RENDAL[idx]}</strong>, <strong>${pct(prejRenda[r].s,total)}%</strong> relatou prejuizos. ${idx===0?'Na menor faixa de renda, cada perda tem impacto proporcional maior no orcamento familiar. Mesmo perdas pequenas podem comprometer necessidades basicas.':idx===4?'Na maior faixa de renda, apostas de alto valor podem gerar grandes perdas absolutas mesmo que o impacto percentual no orcamento seja menor.':'A taxa de prejuizo se mantem elevada em todas as faixas, indicando que a renda nao protege contra o comportamento impulsivo de apostas.'}`,
+    stats:[{v:n,l:dsIdx===0?'Com prejuizo':'Sem prejuizo'},{v:pct(prejRenda[r].s,total)+'%',l:'Taxa de prejuizo'}],
+    tags:idx===0?[{t:'Impacto mais severo',c:'danger'}]:[{t:'Risco em todas as rendas',c:'warning'}]
+  });
+});
+
+// ============================================================
+// SECTION: PSICOLOGICO
+// ============================================================
+// Medias gerais
+mkCard('charts-psico','Media por Escala Psicologica (1-10)','todas as 9 escalas','Toque em uma barra para entender a escala',{
+  type:'bar',
+  data:{labels:SLBL,datasets:[{data:scaleavgs.map(Number),backgroundColor:PAL.slice(0,9),borderRadius:7,borderSkipped:false}]},
+  options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{display:false},max:10,min:0},y:{grid:{display:false}}}}
+},(idx)=>{
+  const hi=cnt(d=>d[SKEYS[idx]]>=7);
+  const explMap={
+    0:`O <strong>Escapismo</strong> mede a tendencia de usar apostas para fugir dos problemas. Media: ${scaleavgs[idx]}/10. Score alto sugere que a pessoa usa apostas como mecanismo de escape emocional — altamente correlacionado com vicio.`,
+    1:`A <strong>Empolgacao</strong> mede a euforia e animacao durante as apostas. Media: ${scaleavgs[idx]}/10. Esse estado emocional positivo reinforca o comportamento e pode criar um ciclo de busca por apostas para sentir a mesma excitacao.`,
+    2:`A <strong>Adrenalina</strong> mede a busca pelo risco e emocao forte. Media: ${scaleavgs[idx]}/10. Pessoas com alto score de adrenalina tendem a escalar o nivel de risco das apostas ao longo do tempo para manter a mesma intensidade.`,
+    3:`O <strong>Prazer</strong> mede a satisfacao e bem-estar durante as apostas. Media: ${scaleavgs[idx]}/10. Score alto indica recompensa dopaminerica associada ao ato de apostar, independente do resultado financeiro.`,
+    4:`O componente <strong>Social</strong> mede influencias de grupo e entretenimento coletivo. Media: ${scaleavgs[idx]}/10. Apostas sociais parecem mais inofensivas, mas a pressao de grupo pode levar a gastos acima do planejado.`,
+    5:`A escala <strong>Analitica</strong> mede o uso de dados e logica nas apostas. Media: ${scaleavgs[idx]}/10. Score alto e protetivo — apostadores analiticos erram menos e tem mais controle sobre os resultados financeiros.`,
+    6:`O <strong>Controle de Impulsos</strong> mede a resistencia a apostas por impulso. Media: ${scaleavgs[idx]}/10. E o principal fator de protecao. Score baixo esta diretamente associado a prejuizos e comportamento compulsivo.`,
+    7:`A orientacao para o <strong>Lucro</strong> mede se o objetivo e ganhar dinheiro. Media: ${scaleavgs[idx]}/10. Score alto aumenta o risco de "perseguir perdas" — apostar mais para recuperar o que perdeu, geralmente com resultados piores.`,
+    8:`A <strong>Disciplina</strong> mede autocontrole, limites e organizacao. Media: ${scaleavgs[idx]}/10. Junto com controle de impulsos, a disciplina e o melhor preditor de comportamento saudavel em apostas.`
+  };
+  return drawerHtml({
+    icon:'🧠',title:SLBL[idx],sub:`Media: ${scaleavgs[idx]}/10 · ${hi} pessoas com score >=7`,
+    text:explMap[idx],
+    stats:[{v:scaleavgs[idx]+'/10',l:'Media geral'},{v:hi,l:'Score alto (>=7)'}],
+    tags:idx>=5?[{t:'Fator protetivo',c:'success'}]:[{t:'Fator de risco emocional',c:'warning'}]
+  });
+});
+
+// Radar genero
+const sgM=SKEYS.map(k=>+avgOf(D.filter(d=>d.genero==='Masculino'),d=>d[k]).toFixed(1));
+const sgF=SKEYS.map(k=>+avgOf(D.filter(d=>d.genero==='Feminino'),d=>d[k]).toFixed(1));
+mkCard('charts-psico','Perfil Psicologico por Genero','masculino vs feminino','Toque em um ponto para comparar',{
+  type:'radar',
+  data:{labels:SLBL,datasets:[{label:'Masculino',data:sgM,backgroundColor:'rgba(0,255,0,.08)',borderColor:'#00ff00',pointBackgroundColor:'#00ff00',pointRadius:4},{label:'Feminino',data:sgF,backgroundColor:'rgba(244,114,182,.1)',borderColor:'#f472b6',pointBackgroundColor:'#f472b6',pointRadius:4}]},
+  options:{scales:{r:{beginAtZero:true,max:10,ticks:{stepSize:2,backdropColor:'transparent'},grid:{color:'rgba(255,255,255,.06)'},angleLines:{color:'rgba(255,255,255,.06)'},pointLabels:{font:{size:10}}}},plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  const dif=(sgM[idx]-sgF[idx]).toFixed(1);
+  const maior=dif>0?'Masculino':'Feminino';
+  return drawerHtml({
+    icon:'⚖️',title:`${SLBL[idx]}: Masculino vs Feminino`,sub:`Masc: ${sgM[idx]}/10 · Fem: ${sgF[idx]}/10`,
+    text:`Na escala de <strong>${SLBL[idx]}</strong>, o genero <strong>${maior}</strong> tem score mais alto (diferenca de ${Math.abs(Number(dif))}/10). ${Math.abs(Number(dif))<1?'A diferenca e pequena, sugerindo comportamento similar entre os generos nesta escala.':'A diferenca e relevante e indica perfis comportamentais distintos entre homens e mulheres nesta dimensao psicologica.'}`,
+    stats:[{v:sgM[idx]+'/10',l:'Masculino'},{v:sgF[idx]+'/10',l:'Feminino'}],
+    tags:[{t:'Comparativo de genero',c:'info'},{t:maior+' maior',c:'accent'}]
+  });
+});
+
+// Com vs sem prejuizo - radar
+const spS=SKEYS.map(k=>+avgOf(D.filter(d=>d.prej==='Sim'),d=>d[k]).toFixed(1));
+const spN=SKEYS.map(k=>+avgOf(D.filter(d=>d.prej==='Nao'),d=>d[k]).toFixed(1));
+mkCard('charts-psico','Escalas: Com vs Sem Prejuizo','fator de risco','Toque para ver o que diferencia quem perde',{
+  type:'radar',
+  data:{labels:SLBL,datasets:[{label:'Com prejuizo',data:spS,backgroundColor:'rgba(242,92,92,.1)',borderColor:'#f25c5c',pointBackgroundColor:'#f25c5c',pointRadius:4},{label:'Sem prejuizo',data:spN,backgroundColor:'rgba(34,211,122,.1)',borderColor:'#22d37a',pointBackgroundColor:'#22d37a',pointRadius:4}]},
+  options:{scales:{r:{beginAtZero:true,max:10,ticks:{stepSize:2,backdropColor:'transparent'},grid:{color:'rgba(255,255,255,.06)'},angleLines:{color:'rgba(255,255,255,.06)'},pointLabels:{font:{size:10}}}},plugins:{legend:{position:'bottom'}}}
+},(idx)=>{
+  const dif=(spS[idx]-spN[idx]).toFixed(1);
+  const risco=Number(dif)>0.5;
+  return drawerHtml({
+    icon:risco?'⚠️':'🛡️',
+    title:`${SLBL[idx]}: Fator de Risco`,sub:`Com prejuizo: ${spS[idx]}/10 · Sem: ${spN[idx]}/10`,
+    text:risco?`Na escala de <strong>${SLBL[idx]}</strong>, apostadores <em>com prejuizo</em> tem score <strong>${dif} pontos mais alto</strong> que os sem prejuizo. Isso confirma que essa escala e um <strong>fator de risco</strong> — pessoas com score alto nessa dimensao tem maior probabilidade de sofrer perdas financeiras.`:Number(dif)<-0.5?`Na escala de <strong>${SLBL[idx]}</strong>, apostadores <em>sem prejuizo</em> tem score mais alto. Isso indica que essa e uma <strong>escala protetora</strong> — pessoas com score alto nessa dimensao tem menor probabilidade de sofrer perdas.`:`As diferencas na escala de <strong>${SLBL[idx]}</strong> entre os grupos sao pequenas, indicando que essa dimensao nao e um diferenciador significativo de risco.`,
+    stats:[{v:spS[idx]+'/10',l:'Com prejuizo'},{v:spN[idx]+'/10',l:'Sem prejuizo'}],
+    tags:risco?[{t:'Fator de risco confirmado',c:'danger'}]:Number(dif)<-0.5?[{t:'Fator protetivo',c:'success'}]:[{t:'Influencia neutra',c:'info'}]
+  });
+});
+
+// Histograma scores altos
+const altos=SKEYS.map(k=>cnt(d=>d[k]>=7));
+mkCard('charts-psico','Respondentes com Score Alto (>=7)','por escala','Toque para ver quantos atingiram score alto',{
+  type:'bar',
+  data:{labels:SLBL,datasets:[{label:'Score >=7',data:altos,backgroundColor:PAL.slice(0,9).map(c=>c+'99'),borderColor:PAL.slice(0,9),borderWidth:1,borderRadius:6,borderSkipped:false}]},
+  options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false},beginAtZero:true}}}
+},(idx)=>{
+  return drawerHtml({
+    icon:'🎯',title:`Score Alto em ${SLBL[idx]}`,sub:`${altos[idx]} pessoas (${pct(altos[idx])}%) com score >=7`,
+    text:`<strong>${altos[idx]} respondentes (${pct(altos[idx])}%)</strong> atingiram score alto (>=7 de 10) na escala de <strong>${SLBL[idx]}</strong>. ${altos[idx]/N>0.4?'A alta prevalencia indica que essa caracteristica e predominante nessa amostra de apostadores.':'Menos da metade dos respondentes atingiu score alto nessa dimensao.'}`,
+    stats:[{v:altos[idx],l:'Score alto'},{v:pct(altos[idx])+'%',l:'Da amostra'}],
+    tags:[{t:SLBL[idx],c:'accent'},{t:altos[idx]/N>0.4?'Predominante':'Nao dominante',c:altos[idx]/N>0.4?'warning':'info'}]
+  });
+});
+
+// ============================================================
+// SECTION: CRUZAMENTOS
+// ============================================================
+// Freq x Faixa Etaria
+const ffData=FAIXA.map(f=>FREQ.map(fr=>D.filter(d=>faixa(d.idade)===f&&d.freq===fr).length));
+mkCard('charts-cruz','Frequencia x Faixa Etaria','cruzamento','Toque para ver a relacao entre idade e frequencia',{
+  type:'bar',
+  data:{labels:FAIXA,datasets:FREQ.map((fr,i)=>({label:fr,data:FAIXA.map((f,fi)=>ffData[fi][i]),backgroundColor:['#f25c5c','#fb923c','#f0b429','#22d37a'][i],borderRadius:4,borderSkipped:false}))},
+  options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},stacked:true},y:{grid:{display:false},stacked:true,beginAtZero:true}}}
+},(idx,dsIdx)=>{
+  const n=ffData[idx][dsIdx];
+  return drawerHtml({
+    icon:'📊',title:`${FAIXA[idx]} anos, ${FREQ[dsIdx]}`,sub:`${n} respondentes neste cruzamento`,
+    text:`Existem <strong>${n} apostadores de ${FAIXA[idx]} anos que apostam ${FREQ[dsIdx].toLowerCase()}</strong>. ${dsIdx===0&&idx===0?'Jovens adultos que apostam diariamente representam um dos grupos de maior risco.':dsIdx===0?'Apostadores diarios nessa faixa etaria merecem atencao especial ao risco.':'Esse cruzamento revela o padrao de frequencia para essa faixa etaria especifica.'}`,
+    stats:[{v:n,l:'Respondentes'},{v:FAIXA[idx],l:'Faixa etaria'}],
+    tags:[{t:FREQ[dsIdx],c:dsIdx===0?'danger':dsIdx===1?'warning':'info'},{t:FAIXA[idx]+' anos',c:'accent'}]
+  });
+});
+
+// Plataforma x Genero
+const pgData={m:platSorted.map(([p])=>D.filter(d=>d.plat===p&&d.genero==='Masculino').length),f:platSorted.map(([p])=>D.filter(d=>d.plat===p&&d.genero==='Feminino').length)};
+mkCard('charts-cruz','Plataforma por Genero','agrupado','Toque para ver a preferencia por genero',{
+  type:'bar',
+  data:{labels:platSorted.map(e=>e[0]),datasets:[{label:'Masculino',data:pgData.m,backgroundColor:'#38bdf8',borderRadius:5,borderSkipped:false},{label:'Feminino',data:pgData.f,backgroundColor:'#f472b6',borderRadius:5,borderSkipped:false}]},
+  options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false}},y:{grid:{display:false},beginAtZero:true}}}
+},(idx,dsIdx)=>{
+  const plat=platSorted[idx][0];
+  const n=dsIdx===0?pgData.m[idx]:pgData.f[idx];
+  const total=pgData.m[idx]+pgData.f[idx];
+  return drawerHtml({
+    icon:dsIdx===0?'♂️':'♀️',title:`${plat}: ${dsIdx===0?'Masculino':'Feminino'}`,sub:`${n} de ${total} usuarios (${pct(n,total)}%)`,
+    text:`Na plataforma <strong>${plat}</strong>, <strong>${n} respondentes ${dsIdx===0?'masculinos':'femininos'}</strong> foram identificados, representando ${pct(n,total)}% dos usuarios desta plataforma na amostra. ${pct(n,total)>60?`${dsIdx===0?'Homens':'Mulheres'} dominam esta plataforma, sugerindo que ela pode ter caracteristicas de produto mais alinhadas com esse publico.`:'A distribuicao e relativamente equilibrada nesta plataforma.'}`,
+    stats:[{v:n,l:dsIdx===0?'Masculino':'Feminino'},{v:pct(n,total)+'%',l:'Da plataforma'}],
+    tags:[{t:plat,c:'info'},{t:dsIdx===0?'Masculino':'Feminino',c:'accent'}]
+  });
+});
+
+// Radar freq
+const frq2psico=FREQ.map(f=>{const sub=D.filter(d=>d.freq===f);return SKEYS.map(k=>+avgOf(sub,d=>d[k]).toFixed(1))});
+mkCard('charts-cruz','Perfil Psicologico por Frequencia','radar comparativo','Toque em um ponto para comparar frequencias',{
+  type:'radar',
+  data:{labels:SLBL,datasets:FREQ.map((f,i)=>({label:f,data:frq2psico[i],backgroundColor:['rgba(242,92,92,.07)','rgba(251,146,60,.07)','rgba(240,180,41,.07)','rgba(34,211,122,.07)'][i],borderColor:['#f25c5c','#fb923c','#f0b429','#22d37a'][i],pointBackgroundColor:['#f25c5c','#fb923c','#f0b429','#22d37a'][i],pointRadius:3}))},
+  options:{scales:{r:{beginAtZero:true,max:10,ticks:{stepSize:2,backdropColor:'transparent'},grid:{color:'rgba(255,255,255,.06)'},angleLines:{color:'rgba(255,255,255,.06)'},pointLabels:{font:{size:9}}}},plugins:{legend:{position:'bottom'}}}
+},(idx,dsIdx)=>{
+  const f=FREQ[dsIdx];
+  const val=frq2psico[dsIdx][idx];
+  return drawerHtml({
+    icon:'📡',title:`${SLBL[idx]} · Freq. ${f}`,sub:`Score medio: ${val}/10`,
+    text:`Apostadores que apostam <strong>${f.toLowerCase()}</strong> tem score medio de <strong>${val}/10</strong> na escala de <strong>${SLBL[idx]}</strong>. ${dsIdx===0?'Apostadores diarios tendem a ter perfis mais extremos — scores mais altos em escalas emocionais e mais baixos em controle e disciplina.':dsIdx===3?'Apostadores raros tendem a ter perfil mais equilibrado, com menor influencia emocional nas decisoes.':'Observe as diferencas entre os grupos para entender como a frequencia molda o perfil psicologico.'}`,
+    stats:[{v:val+'/10',l:'Score medio'},{v:f,l:'Frequencia'}],
+    tags:[{t:f,c:dsIdx===0?'danger':dsIdx===1?'warning':'info'},{t:SLBL[idx],c:'accent'}]
+  });
+});
+
+// Renda x Fonte de renda
+const rfData=RENDA.map(r=>(['Sim','Talvez','Nao'].map(f=>D.filter(d=>d.renda===r&&d.fonte===f).length)));
+mkCard('charts-cruz','Apostas como Renda por Nivel Salarial','empilhado','Toque para ver a percepcao por faixa',{
+  type:'bar',
+  data:{labels:RENDAL,datasets:[{label:'Sim',data:rfData.map(r=>r[0]),backgroundColor:'#22d37a',borderRadius:4,borderSkipped:false},{label:'Talvez',data:rfData.map(r=>r[1]),backgroundColor:'#f0b429',borderRadius:4,borderSkipped:false},{label:'Nao',data:rfData.map(r=>r[2]),backgroundColor:'#f25c5c',borderRadius:4,borderSkipped:false}]},
+  options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},stacked:true},y:{grid:{display:false},stacked:true,beginAtZero:true}}}
+},(idx,dsIdx)=>{
+  const labels=['Sim','Talvez','Nao'];
+  const n=rfData[idx][dsIdx];
+  const total=rfData[idx].reduce((a,b)=>a+b,0);
+  return drawerHtml({
+    icon:'💼',title:`${RENDAL[idx]}: considera apostas como renda "${labels[dsIdx]}"`,sub:`${n} de ${total} respondentes nessa faixa`,
+    text:`Na faixa de renda <strong>${RENDAL[idx]}</strong>, <strong>${n} pessoas (${pct(n,total)}%)</strong> responderam <em>"${labels[dsIdx]}"</em> quando perguntadas se consideram apostas como fonte de renda. ${dsIdx===0&&idx===0?'E especialmente preocupante que pessoas de baixa renda considerem apostas como renda — as perdas podem ser devastadoras para quem nao tem reserva financeira.':dsIdx===0?'Considerar apostas como renda em qualquer faixa salarial e um indicador de risco de perdas futuras.':dsIdx===2?'Nao considerar apostas como renda e o comportamento mais saudavel — indica clareza sobre os riscos envolvidos.':'Indecisao sobre o papel das apostas na renda indica necessidade de educacao financeira.'}`,
+    stats:[{v:n,l:labels[dsIdx]},{v:pct(n,total)+'%',l:'Da faixa'}],
+    tags:dsIdx===0?[{t:'Risco alto',c:'danger'}]:dsIdx===1?[{t:'Risco latente',c:'warning'}]:[{t:'Saudavel',c:'success'}]
+  });
+});
+
+// ============================================================
+// NAV
+// ============================================================
+document.querySelectorAll('.ntab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+    document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+    tab.classList.add('on');
+    document.getElementById('sec-'+tab.dataset.tab).classList.add('on');
+    closeAll();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+</script>
+</body>
+</html>
